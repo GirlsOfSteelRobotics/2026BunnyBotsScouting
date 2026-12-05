@@ -143,6 +143,7 @@ def main():
 
     match_schedule = []
     match_schedule.append(["Match Number", "R1", "R2", "R3", "B1", "B2", "B3"])
+    positions = ["R1", "R2", "R3", "B1", "B2", "B3"]
 
     num_scouted_matches = 28
     for i, match_data in enumerate(matches):
@@ -152,9 +153,9 @@ def main():
         match_schedule.append(match_data)
 
         if i < num_scouted_matches:
-            for team in teams:
+            for (idx,team) in enumerate(teams):
                 scouted_data.append(
-                    ["abc", match_number, team, *team_configs[team].generate_data()]
+                    ["abc", match_number, positions[idx], team, *team_configs[team].generate_data()]
                 )
 
     with open("data/mock_data/scouted_data.tsv", "w") as f:
