@@ -59,7 +59,7 @@ class TeamConfig:
         defenseStrat: Optional[EnumValue] = None,
         defenseEff: Optional[IntValue] = None,
         scoringEff: Optional[IntValue] = None,
-        drivingRating: Optional[IntValue] = None,
+        driverRating: Optional[IntValue] = None,
         died: Optional[EnumValue] = None,
         comments: Optional[EnumValue] = None,
 
@@ -77,8 +77,8 @@ class TeamConfig:
             ),
 
             noShow or BooleanValue(0.95),
-            autoPantry or IntValue(0,20),
-            autoOven or IntValue(0,8),
+            autoPantry or IntValue(0,5),
+            autoOven or IntValue(0,3),
             autoCakes or IntValue(0,10),
             IK or IntValue(0,15),
             INZ or IntValue(0,10),
@@ -93,12 +93,11 @@ class TeamConfig:
             L3CC or IntValue(0,2),
             CCO or IntValue(0,20),
             CCH or IntValue(0,3),
-            defenseStrat or EnumValue(["1", "2","3","4","5",""], [20,20,20,20,15,5]),
+            defenseStrat or EnumValue(["Thievery", "Depot Defense","Neutral Zone Defense","Ramp Defense","Robot-Robot Defense",""], [15,15,15,15,15,25]),
             defenseEff or IntValue(1,5),
             scoringEff or IntValue(1,5),
-            drivingRating or IntValue(1,5),
-            died or EnumValue(["","1", "2","3","4","5", "6","7"], [80,4,4,4,3,2,1,2]),
-            comments or EnumValue([""]), [100]
+            driverRating or IntValue(1,5),
+            died or BooleanValue(0.95),
         ]
 
     def generate_data(self):
