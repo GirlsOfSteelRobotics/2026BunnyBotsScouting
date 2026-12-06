@@ -3,43 +3,36 @@ import pandas as pd
 
 EVENT_KEY = "mock_data"
 
-SCOUTED_COLUMNS = [
-    "Scouter Initials",
-    "Match Number",
-    "Team and Robot",
-    "Starting Position",
-    "No Show",
-    "autoCarrotO",
-    "autoCarrotCakeO",
-    "autoCarrotL1",
-    "autoCarrotL2",
-    "autoCarrotL3",
-    "autoCarrotCakeL1",
-    "autoCarrotCakeL2",
-    "autoCarrotCakeL3",
-    "telCarrotO",
-    "telCarrotCakeO",
-    "telCarrotL1",
-    "telCarrotL2",
-    "telCarrotL3",
-    "telCarrotCakeL1",
-    "telCarrotCakeL2",
-    "telCarrotCakeL3",
-    "Auto Cross Kitchen Line",
-    "Auto Robot Stuck or Astop in Auto?",
-    "Harvest Haul Carrots",
-    "Harvest Haul Carrot Cakes",
-    "Defended by opponent?",
-    "Opposing Zone Actions",
-    "Park",
-    "Mechanical Issue?",
-    "Died?",
-    "Tipped/Fell Over",
-    "Scoring Effectiveness",
-    "Defense Skill",
-    "Yellow/Red Card",
-    "Comments",
-]
+# SCOUTED_COLUMNS = [
+#    "scout",
+#    "match",
+#    "robot",
+#    "teamNumber"
+#    "noShow",
+#    "startPos",
+#    "autoPantry",
+#    "autoOven",
+#    "autoCakes",
+#    "IK",
+#    "INZ",
+#    "ID",
+#    "L1C",
+#    "L2C",
+#    "L3C",
+#    "CO",
+#    "CH",
+#    "L1CC",
+#    "L2CC",
+#    "L3CC",
+#    "CCO",
+#    "CCH",
+#    "defenseStrat",
+#    "defenseEff",
+#    "scoringEff",
+#    "driverRating",
+#    "died",
+#    "comments",
+#]
 
 SCRIPT_DIRECTORY = pathlib.Path(__file__).resolve().parent
 
@@ -47,6 +40,37 @@ SCRIPT_DIRECTORY = pathlib.Path(__file__).resolve().parent
 def load_scouted_data():
     scouted_data = pd.read_csv(
         SCRIPT_DIRECTORY / f"data/{EVENT_KEY}/scouted_data.tsv", sep="\t"
+    )
+
+    scouted_data = scouted_data.rename(
+        columns={
+            "scout": "Scouter Initials",
+            "number": "Match Number",
+            "teamNumber": "Team and Robot",
+            "noShow": "No Show",
+            "startPos": "Starting Position",
+            "autoPantry": "Auto Pantry",
+            "autoOven": "Auto Oven",
+            "autoCakes": "Auto Cakes Collected",
+            "L1C": "telCarrotL1",
+            "L2C": "telCarrotL2",
+            "L3C": "telCarrotL3",
+            "CO": "telCarrotOven",
+            "L1CC": "telCarrotCakeL1",
+            "L2CC": "telCarrotCakeL2",
+            "L3CC": "telCarrotCakeL3",
+            "CCO": "telCarrotCakeCake",
+            "CH": "Harvest Caul Carrots",
+            "CCH": "Harvest Caul Carrot Cakes",
+            "IK": "Kitchen Intake",
+            "INZ": "Neutral Zone Intake",
+            "ID": "Depot Intake",
+            "defenseStrat": "Defense Strategy",
+            "driverRating": "Driver Rating",
+            "scoringEff": "Scoring Effectiveness",
+            "defenseEff": "Defense Skill",
+            "died": "Died",
+        }
     )
     scouted_data["Team and Robot"] = scouted_data["Team and Robot"].astype(str)
 
@@ -60,16 +84,7 @@ def load_scouted_data():
         + scouted_data["telCarrotCakeL2"]
         + scouted_data["telCarrotCakeL3"]
     )
-    scouted_data["autoCarrot"] = (
-        scouted_data["autoCarrotL1"]
-        + scouted_data["autoCarrotL2"]
-        + scouted_data["autoCarrotL3"]
-    )
-    scouted_data["autoCarrotCake"] = (
-        scouted_data["autoCarrotCakeL1"]
-        + scouted_data["autoCarrotCakeL2"]
-        + scouted_data["autoCarrotCakeL3"]
-    )
+
     scouted_data["parkPoints"] = scouted_data["Park"] * 2
     scouted_data["Harvest Haul Carrot Points"] = scouted_data["Harvest Haul Carrots"]
     scouted_data["Harvest Haul Carrot Cake Points"] = (
@@ -82,56 +97,40 @@ def load_scouted_data():
         + scouted_data["Harvest Haul Carrot Cake Points"]
     )
 
-    scouted_data["totalAutoOven"] = (
-        scouted_data["autoCarrotO"] + scouted_data["autoCarrotCakeO"]
-    )
-
-    scouted_data["totalTelOven"] = (
+    scouted_data["telOven"] = (
         scouted_data["telCarrotO"] + scouted_data["telCarrotCakeO"]
     )
 
-    scouted_data["Oven Scoring"] = (
-        scouted_data["totalAutoOven"] + scouted_data["totalTelOven"]
-    )
+    scouted_data["Oven Scoring"] = scouted_data["autoOven"] + scouted_data["telOven"]
 
-    scouted_data["Auto Pantry"] = (
-        scouted_data["autoCarrot"] + scouted_data["autoCarrotCake"]
-    )
-
-    scouted_data["Teleop Pantry"] = (
+    scouted_data["teleopPantry"] = (
         scouted_data["telCarrot"] + scouted_data["telCarrotCake"]
     )
 
     scouted_data["Pantry Scoring"] = (
-        scouted_data["Auto Pantry"] + scouted_data["Teleop Pantry"]
+        scouted_data["autoCarrotPantry"] + scouted_data["teleopPantry"]
     )
 
-    scouted_data["Carrots"] = (
-        scouted_data["autoCarrot"]
+    scouted_data["Carrots Scored"] = (
+        scouted_data["autoCarrotPantry"]
         + scouted_data["autoCarrotO"]
         + scouted_data["telCarrot"]
         + scouted_data["telCarrotO"]
+        + scouted_data["telCarrotCakeO"]
         + scouted_data["Harvest Haul Carrots"]
     )
 
-    scouted_data["Carrot Cakes"] = (
-        scouted_data["autoCarrotCake"]
-        + scouted_data["autoCarrotCakeO"]
-        + scouted_data["telCarrotCake"]
+    scouted_data["Carrot Cakes Scored"] = (
+        +scouted_data["telCarrotCake"]
         + scouted_data["telCarrotCakeO"]
         + scouted_data["Harvest Haul Carrot Cakes"]
     )
 
     scouted_data["Auto Points"] = (
         scouted_data["autoCarrotO"] * 2
-        + scouted_data["autoCarrotCakeO"] * 1
-        + scouted_data["autoCarrotL1"] * 3
-        + scouted_data["autoCarrotL2"] * 4
-        + scouted_data["autoCarrotL3"] * 5
-        + scouted_data["autoCarrotCakeL1"] * 8
-        + scouted_data["autoCarrotCakeL2"] * 10
-        + scouted_data["autoCarrotCakeL3"] * 12
-        + scouted_data["Auto Cross Kitchen Line"] * 2
+        + scouted_data["autoCarrotPantry"] * 4
+        + scouted_data["Auto Taxi"]
+        * 2  # need to figure out how to take this and endgame park in through tba
     )
 
     scouted_data["Teleop Points"] = (
