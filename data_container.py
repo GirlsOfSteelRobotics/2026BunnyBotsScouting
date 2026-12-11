@@ -2,94 +2,79 @@ import pathlib
 import pandas as pd
 
 EVENT_KEY = "mock_data"
-
-# SCOUTED_COLUMNS = [
-#    "scout",
-#    "match",
-#    "robot",
-#    "teamNumber"
-#    "noShow",
-#    "startPos",
-#    "autoPantry",
-#    "autoOven",
-#    "autoCakes",
-#    "IK",
-#    "INZ",
-#    "ID",
-#    "L1C",
-#    "L2C",
-#    "L3C",
-#    "CO",
-#    "CH",
-#    "L1CC",
-#    "L2CC",
-#    "L3CC",
-#    "CCO",
-#    "CCH",
-#    "defenseStrat",
-#    "defenseEff",
-#    "scoringEff",
-#    "driverRating",
-#    "died",
-#    "comments",
-#]
-
 SCRIPT_DIRECTORY = pathlib.Path(__file__).resolve().parent
+ROBOT_STATIONS = ("R1", "R2", "R3", "B1", "B2", "B3")
 
 
 def load_scouted_data():
+    """Load the QRScout export and compute the columns consumed by the app."""
+    event_directory = SCRIPT_DIRECTORY / f"data/{EVENT_KEY}"
     scouted_data = pd.read_csv(
-        SCRIPT_DIRECTORY / f"data/{EVENT_KEY}/scouted_data.tsv", sep="\t"
+        event_directory / "scouted_data.tsv",
+        sep="\t",
+        dtype={"Team Number": str, "Match Number": "Int64", "No Show": "boolean"},
     )
 
     scouted_data = scouted_data.rename(
         columns={
-            "scout": "Scouter Initials",
-            "number": "Match Number",
-            "teamNumber": "Team and Robot",
-            "noShow": "No Show",
-            "startPos": "Starting Position",
-            "autoPantry": "Auto Pantry",
-            "autoOven": "Auto Oven",
-            "autoCakes": "Auto Cakes Collected",
-            "L1C": "telCarrotL1",
-            "L2C": "telCarrotL2",
-            "L3C": "telCarrotL3",
-            "CO": "telCarrotOven",
-            "L1CC": "telCarrotCakeL1",
-            "L2CC": "telCarrotCakeL2",
-            "L3CC": "telCarrotCakeL3",
-            "CCO": "telCarrotCakeCake",
-            "CH": "Harvest Caul Carrots",
-            "CCH": "Harvest Caul Carrot Cakes",
-            "IK": "Kitchen Intake",
-            "INZ": "Neutral Zone Intake",
-            "ID": "Depot Intake",
-            "defenseStrat": "Defense Strategy",
-            "driverRating": "Driver Rating",
-            "scoringEff": "Scoring Effectiveness",
-            "defenseEff": "Defense Skill",
-            "died": "Died",
+            "Scout Initials": "Scouter Initials",
+            "Team Number": "Team and Robot",
+            "Auto Carrots in Pantry": "autoCarrot",
+            "Auto Carrots in Oven": "autoCarrotO",
+            "L1 Carrots": "matchCarrotL1",
+            "L2 Carrots": "matchCarrotL2",
+            "L3 Carrots": "matchCarrotL3",
+            "Carrots In Oven": "matchCarrotO",
+            "Carrots Hauled": "Harvest Haul Carrots",
+            "L1 Cakes": "matchCarrotCakeL1",
+            "L2 Cakes": "matchCarrotCakeL2",
+            "L3 Cakes": "matchCarrotCakeL3",
+            "Cakes In Oven": "matchCarrotCakeO",
+            "Cakes Hauled": "Harvest Haul Carrot Cakes",
+            "Defensive Strategy": "Defense Strategy",
+            "Defensive Rating": "Defense Skill",
         }
     )
-    scouted_data["Team and Robot"] = scouted_data["Team and Robot"].astype(str)
-
-    scouted_data["telCarrot"] = (
-        scouted_data["telCarrotL1"]
-        + scouted_data["telCarrotL2"]
-        + scouted_data["telCarrotL3"]
-    )
-    scouted_data["telCarrotCake"] = (
-        scouted_data["telCarrotCakeL1"]
-        + scouted_data["telCarrotCakeL2"]
-        + scouted_data["telCarrotCakeL3"]
+    scouted_data = _add_qualification_results(
+        scouted_data, event_directory / "quals.csv"
     )
 
-    scouted_data["parkPoints"] = scouted_data["Park"] * 2
-    scouted_data["Harvest Haul Carrot Points"] = scouted_data["Harvest Haul Carrots"]
-    scouted_data["Harvest Haul Carrot Cake Points"] = (
-        scouted_data["Harvest Haul Carrot Cakes"] * 3
+    # These breakdowns are unavailable in the new data.
+    for column in (
+        "autoCarrotL1",
+        "autoCarrotL2",
+        "autoCarrotL3",
+        "autoCarrotCakeL1",
+        "autoCarrotCakeL2",
+        "autoCarrotCakeL3",
+        "autoCarrotCake",
+        "autoCarrotCakeO",
+        "telCarrotL1",
+        "telCarrotL2",
+        "telCarrotL3",
+        "telCarrotO",
+        "telCarrotCakeL1",
+        "telCarrotCakeL2",
+        "telCarrotCakeL3",
+        "telCarrotCakeO",
+    ):
+        scouted_data[column] = float("nan")
+
+    scouted_data["telCarrot"] = float("nan")
+    scouted_data["telCarrotCake"] = float("nan")
+
+    scouted_data["matchCarrot"] = (
+        scouted_data["matchCarrotL1"]
+        + scouted_data["matchCarrotL2"]
+        + scouted_data["matchCarrotL3"]
     )
+    scouted_data["matchCarrotCake"] = (
+        scouted_data["matchCarrotCakeL1"]
+        + scouted_data["matchCarrotCakeL2"]
+        + scouted_data["matchCarrotCakeL3"]
+    )
+
+    scouted_data["parkPoints"] = scouted_data["Park"].astype(float) * 2
 
     scouted_data["Endgame Points"] = (
         scouted_data["parkPoints"]
@@ -97,51 +82,50 @@ def load_scouted_data():
         + scouted_data["Harvest Haul Carrot Cake Points"]
     )
 
-    scouted_data["telOven"] = (
-        scouted_data["telCarrotO"] + scouted_data["telCarrotCakeO"]
+    scouted_data["totalAutoOven"] = scouted_data["autoCarrotO"]
+    scouted_data["totalTelOven"] = float("nan")
+
+    scouted_data["Oven Scoring"] = (
+        scouted_data["matchCarrotO"] + scouted_data["matchCarrotCakeO"]
     )
 
-    scouted_data["Oven Scoring"] = scouted_data["autoOven"] + scouted_data["telOven"]
-
-    scouted_data["teleopPantry"] = (
-        scouted_data["telCarrot"] + scouted_data["telCarrotCake"]
+    scouted_data["Auto Pantry"] = (
+        scouted_data["autoCarrot"] + scouted_data["autoCarrotCake"]
+    )
+    scouted_data["Teleop Pantry"] = (
+        float("nan")
     )
 
     scouted_data["Pantry Scoring"] = (
-        scouted_data["autoCarrotPantry"] + scouted_data["teleopPantry"]
+        scouted_data["matchCarrot"] + scouted_data["matchCarrotCake"]
     )
 
-    scouted_data["Carrots Scored"] = (
-        scouted_data["autoCarrotPantry"]
-        + scouted_data["autoCarrotO"]
-        + scouted_data["telCarrot"]
-        + scouted_data["telCarrotO"]
-        + scouted_data["telCarrotCakeO"]
+    scouted_data["Carrots"] = (
+        scouted_data["matchCarrot"]
+        + scouted_data["matchCarrotO"]
         + scouted_data["Harvest Haul Carrots"]
     )
 
-    scouted_data["Carrot Cakes Scored"] = (
-        +scouted_data["telCarrotCake"]
-        + scouted_data["telCarrotCakeO"]
+    scouted_data["Carrot Cakes"] = (
+        scouted_data["matchCarrotCake"]
+        + scouted_data["matchCarrotCakeO"]
         + scouted_data["Harvest Haul Carrot Cakes"]
     )
 
-    scouted_data["Auto Points"] = (
-        scouted_data["autoCarrotO"] * 2
-        + scouted_data["autoCarrotPantry"] * 4
-        + scouted_data["Auto Taxi"]
-        * 2  # need to figure out how to take this and endgame park in through tba
-    )
+    # Exact auto points need pantry levels and recorded cake scores.
+    scouted_data["Auto Points"] = float("nan")
 
-    scouted_data["Teleop Points"] = (
-        scouted_data["telCarrotO"] * 2
-        + scouted_data["telCarrotCakeO"] * 1
-        + scouted_data["telCarrotL1"] * 3
-        + scouted_data["telCarrotL2"] * 4
-        + scouted_data["telCarrotL3"] * 5
-        + scouted_data["telCarrotCakeL1"] * 8
-        + scouted_data["telCarrotCakeL2"] * 10
-        + scouted_data["telCarrotCakeL3"] * 12
+    scouted_data["Teleop Points"] = float("nan")
+
+    scouted_data["Match Scoring Points"] = (
+        scouted_data["matchCarrotO"] * 2
+        + scouted_data["matchCarrotCakeO"]
+        + scouted_data["matchCarrotL1"] * 3
+        + scouted_data["matchCarrotL2"] * 4
+        + scouted_data["matchCarrotL3"] * 5
+        + scouted_data["matchCarrotCakeL1"] * 8
+        + scouted_data["matchCarrotCakeL2"] * 10
+        + scouted_data["matchCarrotCakeL3"] * 12
     )
 
     scouted_data["Auto and Endgame Points"] = (
@@ -149,37 +133,76 @@ def load_scouted_data():
     )
 
     scouted_data["Total Points"] = (
-        scouted_data["Auto Points"]
-        + scouted_data["Teleop Points"]
+        scouted_data["Match Scoring Points"]
         + scouted_data["Endgame Points"]
     )
 
     return scouted_data
 
 
+def _add_qualification_results(scouted_data, path):
+    """Attach qualification results to the same match and robot station."""
+    qualification_fields = {
+        "Park": "park",
+        "Auto Cross Kitchen Line": "taxi",
+        "Harvest Haul Carrot Points": "carrot_haul",
+        "Harvest Haul Carrot Cake Points": "cake_haul",
+    }
+    if not path.is_file():
+        return scouted_data.assign(**dict.fromkeys(qualification_fields, float("nan")))
+
+    new_df = pd.read_csv(path, dtype={"match_number": "Int64"})
+    if not new_df["match_number"].is_unique:
+        raise ValueError("quals.csv must contain one row per match number.")
+
+    def first_or_missing(values):
+        return float("nan") if values.empty else values.iloc[0]
+
+    og_df = scouted_data.copy()
+    valid_stations = set(ROBOT_STATIONS)
+    for column, field in qualification_fields.items():
+        og_df[column] = og_df.apply(
+            lambda row: (
+                first_or_missing(
+                    new_df.loc[
+                        new_df["match_number"] == row["Match Number"],
+                        field + "_" + row["Robot"],
+                    ]
+                )
+                if row["Robot"] in valid_stations
+                else float("nan")
+            ),
+            axis=1,
+        )
+
+    for column in ("Park", "Auto Cross Kitchen Line"):
+        og_df[column] = og_df[column].astype("boolean")
+    og_df["Harvest Haul Carrot Points"] = og_df["Harvest Haul Carrot Points"].astype(
+        float
+    )
+    og_df["Harvest Haul Carrot Cake Points"] = (
+        og_df["Harvest Haul Carrot Cake Points"].astype(float) * 3
+    )
+    return og_df
+
+
 def load_match_sched():
-    match_sched = pd.read_csv(SCRIPT_DIRECTORY / f"data/mock_data/match_schedule.csv")
-    match_sched["Match Number"] = match_sched["Match Number"].astype(str)
-    match_sched["R1"] = match_sched["R1"].astype(str)
-    match_sched["R2"] = match_sched["R2"].astype(str)
-    match_sched["R3"] = match_sched["R3"].astype(str)
-    match_sched["B1"] = match_sched["B1"].astype(str)
-    match_sched["B2"] = match_sched["B2"].astype(str)
-    match_sched["B3"] = match_sched["B3"].astype(str)
-    return match_sched
+    return pd.read_csv(
+        SCRIPT_DIRECTORY / f"data/{EVENT_KEY}/match_schedule.csv", dtype=str
+    )
+
+
+def team_number_sort_key(team_number: str) -> tuple[int, str]:
+    """Sort by team number, with a team's b robot after its primary robot."""
+    return int(team_number.removesuffix("b")), team_number
 
 
 match_sched = load_match_sched()
 
 # variables that i dont want to make again
-match_numbers = sorted(list(load_match_sched()["Match Number"]), key=int)
+match_numbers = sorted(match_sched["Match Number"], key=int)
 team_numbers = sorted(
-    match_sched["R1"].tolist()
-    + match_sched["R2"].tolist()
-    + match_sched["R3"].tolist()
-    + match_sched["B1"].tolist()
-    + match_sched["B2"].tolist()
-    + match_sched["B3"].tolist(),
-    key=int,
+    match_sched[list(ROBOT_STATIONS)].to_numpy().ravel(),
+    key=team_number_sort_key,
 )
 scouted_data = load_scouted_data()

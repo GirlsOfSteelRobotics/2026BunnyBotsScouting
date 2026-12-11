@@ -4,21 +4,21 @@ import plotly.express as px
 from shiny import reactive, render, module
 from shiny import App, ui
 from shinywidgets import output_widget, render_widget
-from data_container import load_scouted_data
+from data_container import load_scouted_data, team_number_sort_key
 
 match_df = load_scouted_data().copy()
 
 
 def add_breakdown_columns(df):
-    df["Pantry Carrots"] = df["autoCarrot"] + df["telCarrot"]
-    df["Oven Carrots"] = df["autoCarrotO"] + df["telCarrotO"]
+    df["Pantry Carrots"] = df["matchCarrot"]
+    df["Oven Carrots"] = df["matchCarrotO"]
 
-    df["Pantry Carrot Cakes"] = df["autoCarrotCake"] + df["telCarrotCake"]
-    df["Oven Carrot Cakes"] = df["autoCarrotCakeO"] + df["telCarrotCakeO"]
+    df["Pantry Carrot Cakes"] = df["matchCarrotCake"]
+    df["Oven Carrot Cakes"] = df["matchCarrotCakeO"]
 
     for lvl in ("L1", "L2", "L3"):
-        df[f"Teleop Pantry {lvl} (carrots + cakes)"] = (
-            df[f"telCarrot{lvl}"] + df[f"telCarrotCake{lvl}"]
+        df[f"Match Pantry {lvl} (carrots + cakes)"] = (
+            df[f"matchCarrot{lvl}"] + df[f"matchCarrotCake{lvl}"]
         )
     df["Auto Pantry (total, no levels tracked)"] = (
         df["autoCarrot"] + df["autoCarrotCake"]
@@ -46,9 +46,9 @@ BREAKDOWNS = {
     ],
     "Pantry Scoring": [
         ("Pantry Scoring", "Total pantry"),
-        ("Teleop Pantry L1 (carrots + cakes)", "Teleop L1"),
-        ("Teleop Pantry L2 (carrots + cakes)", "Teleop L2"),
-        ("Teleop Pantry L3 (carrots + cakes)", "Teleop L3"),
+        ("Match Pantry L1 (carrots + cakes)", "Match L1"),
+        ("Match Pantry L2 (carrots + cakes)", "Match L2"),
+        ("Match Pantry L3 (carrots + cakes)", "Match L3"),
         ("Auto Pantry (total, no levels tracked)", "Auto pantry (no levels)"),
     ],
     "Oven Scoring": [
@@ -73,7 +73,7 @@ def team_pit_ui():
             .unique()
             .tolist()
         ],
-        key=lambda x: int(x),
+        key=team_number_sort_key,
     )
 
     return ui.page_fluid(
@@ -128,7 +128,9 @@ def pit_overview_tab_server(input, output, session):
             var_name="Component",
             value_name="Value",
         )
-        long_df["Value"] = pd.to_numeric(long_df["Value"], errors="coerce").fillna(0)
+        long_df["Value"] = pd.to_numeric(long_df["Value"], errors="coerce")
+        if long_df["Value"].isna().all():
+            return px.scatter(title=f"No recorded {metric} for Team {team}")
         long_df["Component"] = long_df["Component"].map(label_map)
 
         fig = px.scatter(
