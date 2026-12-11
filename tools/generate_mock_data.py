@@ -4,35 +4,36 @@ import random
 import pandas as pd
 
 SCOUTED_COLUMNS = [
-    "scout",
-    "match",
-    "robot",
-    "teamNumber"
-    "noShow",
-    "startPos",
-    "autoPantry",
-    "autoOven",
-    "autoCakes",
-    "IK",
-    "INZ",
-    "ID",
-    "L1C",
-    "L2C",
-    "L3C",
-    "CO",
-    "CH",
-    "L1CC",
-    "L2CC",
-    "L3CC",
-    "CCO",
-    "CCH",
-    "defenseStrat",
-    "defenseEff",
-    "scoringEff",
-    "driverRating",
-    "died",
-    "comments",
+    "Scout Initials",
+    "Match Number",
+    "Robot",
+    "Team Number",
+    "No Show",
+    "Starting Position",
+    "Auto Carrots in Pantry",
+    "Auto Carrots in Oven",
+    "Auto Cakes Collected",
+    "Kitchen Intake",
+    "Neutral Zone Intake",
+    "Depot Intake",
+    "L1 Carrots",
+    "L2 Carrots",
+    "L3 Carrots",
+    "Carrots In Oven",
+    "Carrots Hauled",
+    "L1 Cakes",
+    "L2 Cakes",
+    "L3 Cakes",
+    "Cakes In Oven",
+    "Cakes Hauled",
+    "Defensive Strategy",
+    "Defensive Rating",
+    "Scoring Effectiveness",
+    "Driver Rating",
+    "Problems?",
+    "Comments",
 ]
+
 
 class TeamConfig:
     # This list should be in the same order and column count as SCOUTED_COLUMNS
@@ -62,9 +63,9 @@ class TeamConfig:
         driverRating: Optional[IntValue] = None,
         died: Optional[EnumValue] = None,
         comments: Optional[EnumValue] = None,
-
     ):
         self.fields = [
+            noShow or BooleanValue(0.95),
             startPos
             or EnumValue(
                 [
@@ -75,29 +76,39 @@ class TeamConfig:
                 ],
                 [30, 30, 30, 10],
             ),
-
-            noShow or BooleanValue(0.95),
-            autoPantry or IntValue(0,5),
-            autoOven or IntValue(0,3),
-            autoCakes or IntValue(0,10),
-            IK or IntValue(0,15),
-            INZ or IntValue(0,10),
-            ID or IntValue(0,20),
-            L1C or IntValue(0,5),
-            L2C or IntValue(0,5),
-            L3C or IntValue(0,5),
-            CO or IntValue(0,10),
-            CH or IntValue(0,3),
-            L1CC or IntValue(0,2),
-            L2CC or IntValue(0,2),
-            L3CC or IntValue(0,2),
-            CCO or IntValue(0,20),
-            CCH or IntValue(0,3),
-            defenseStrat or EnumValue(["Thievery", "Depot Defense","Neutral Zone Defense","Ramp Defense","Robot-Robot Defense",""], [15,15,15,15,15,25]),
-            defenseEff or IntValue(1,5),
-            scoringEff or IntValue(1,5),
-            driverRating or IntValue(1,5),
+            autoPantry or IntValue(0, 5),
+            autoOven or IntValue(0, 3),
+            autoCakes or IntValue(0, 10),
+            IK or IntValue(0, 15),
+            INZ or IntValue(0, 10),
+            ID or IntValue(0, 20),
+            L1C or IntValue(0, 5),
+            L2C or IntValue(0, 5),
+            L3C or IntValue(0, 5),
+            CO or IntValue(0, 10),
+            CH or IntValue(0, 3),
+            L1CC or IntValue(0, 2),
+            L2CC or IntValue(0, 2),
+            L3CC or IntValue(0, 2),
+            CCO or IntValue(0, 20),
+            CCH or IntValue(0, 3),
+            defenseStrat
+            or EnumValue(
+                [
+                    "Thievery",
+                    "Depot Defense",
+                    "Neutral Zone Defense",
+                    "Ramp Defense",
+                    "Robot-Robot Defense",
+                    "",
+                ],
+                [15, 15, 15, 15, 15, 25],
+            ),
+            defenseEff or IntValue(1, 5),
+            scoringEff or IntValue(1, 5),
+            driverRating or IntValue(1, 5),
             died or BooleanValue(0.95),
+            comments or EnumValue([""], [100]),
         ]
 
     def generate_data(self):
@@ -153,9 +164,15 @@ def main():
         match_schedule.append(match_data)
 
         if i < num_scouted_matches:
-            for (idx,team) in enumerate(teams):
+            for idx, team in enumerate(teams):
                 scouted_data.append(
-                    ["abc", match_number, positions[idx], team, *team_configs[team].generate_data()]
+                    [
+                        "abc",
+                        match_number,
+                        positions[idx],
+                        team,
+                        *team_configs[team].generate_data(),
+                    ]
                 )
 
     with open("data/mock_data/scouted_data.tsv", "w") as f:

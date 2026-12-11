@@ -92,9 +92,7 @@ def load_scouted_data():
     scouted_data["Auto Pantry"] = (
         scouted_data["autoCarrot"] + scouted_data["autoCarrotCake"]
     )
-    scouted_data["Teleop Pantry"] = (
-        float("nan")
-    )
+    scouted_data["Teleop Pantry"] = float("nan")
 
     scouted_data["Pantry Scoring"] = (
         scouted_data["matchCarrot"] + scouted_data["matchCarrotCake"]
@@ -133,8 +131,7 @@ def load_scouted_data():
     )
 
     scouted_data["Total Points"] = (
-        scouted_data["Match Scoring Points"]
-        + scouted_data["Endgame Points"]
+        scouted_data["Match Scoring Points"] + scouted_data["Endgame Points"]
     )
 
     return scouted_data
