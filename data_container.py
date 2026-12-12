@@ -1,19 +1,54 @@
 import pathlib
 import pandas as pd
 
-EVENT_KEY = "mock_data"
+EVENT_KEY = "bunnybots"
 SCRIPT_DIRECTORY = pathlib.Path(__file__).resolve().parent
 ROBOT_STATIONS = ("R1", "R2", "R3", "B1", "B2", "B3")
+
+QRSCOUT_CODE_TO_COLUMN = {
+    "scout": "Scout Initials",
+    "match": "Match Number",
+    "robot": "Robot",
+    "team": "Team Number",
+    "no_show": "No Show",
+    "start_pos": "Starting Position",
+    "auto_pantry": "Auto Carrots in Pantry",
+    "auto_oven": "Auto Carrots in Oven",
+    "auto_cakes": "Auto Cakes Collected",
+    "kitchen_intake": "Kitchen Intake",
+    "neutral_intake": "Neutral Zone Intake",
+    "source_intake": "Depot Intake",
+    "tele_carrots_l1": "L1 Carrots",
+    "tele_carrots_l2": "L2 Carrots",
+    "tele_carrots_l3": "L3 Carrots",
+    "tele_carrots_oven": "Carrots In Oven",
+    "parked_carrots": "Carrots Hauled",
+    "tele_cakes_l1": "L1 Cakes",
+    "tele_cakes_l2": "L2 Cakes",
+    "tele_cakes_l3": "L3 Cakes",
+    "tele_cakes_oven": "Cakes In Oven",
+    "parked_cakes": "Cakes Hauled",
+    "defensive_strategy": "Defensive Strategy",
+    "defensive_rating": "Defensive Rating",
+    "scoring_effectiveness": "Scoring Effectiveness",
+    "driver_rating": "Driver Rating",
+    "problems": "Problems?",
+    "comments": "Comments",
+}
 
 
 def load_scouted_data():
     """Load the QRScout export and compute the columns consumed by the app."""
     event_directory = SCRIPT_DIRECTORY / f"data/{EVENT_KEY}"
-    scouted_data = pd.read_csv(
-        event_directory / "scouted_data.tsv",
-        sep="\t",
-        dtype={"Team Number": str, "Match Number": "Int64", "No Show": "boolean"},
+    scouted_data = pd.read_csv(event_directory / "scouted_data.tsv", sep="\t")
+
+    # The live QRScout export uses short snake_case codes; map them to the
+    # column names used by the mock data so both formats load the same way.
+    scouted_data = scouted_data.rename(columns=QRSCOUT_CODE_TO_COLUMN)
+    scouted_data = scouted_data.astype(
+        {"Team Number": str, "Match Number": "Int64", "No Show": "boolean"}
     )
+    scouted_data["Robot"] = scouted_data["Robot"].str.strip().str.upper()
 
     scouted_data = scouted_data.rename(
         columns={
@@ -155,22 +190,36 @@ def _add_qualification_results(scouted_data, path):
     def first_or_missing(values):
         return float("nan") if values.empty else values.iloc[0]
 
+    # Scouts sometimes pick the wrong station, so prefer the station the
+    # scouted team actually played in that match; fall back to the scouted one.
+    team_columns = dict(
+        zip(("red1", "red2", "red3", "blue1", "blue2", "blue3"), ROBOT_STATIONS)
+    )
+    station_by_team = {
+        (match, str(team)): station
+        for column, station in team_columns.items()
+        for match, team in zip(new_df["match_number"], new_df[column])
+    }
+
     og_df = scouted_data.copy()
+    stations = og_df.apply(
+        lambda row: station_by_team.get(
+            (row["Match Number"], row["Team and Robot"]), row["Robot"]
+        ),
+        axis=1,
+    )
     valid_stations = set(ROBOT_STATIONS)
     for column, field in qualification_fields.items():
-        og_df[column] = og_df.apply(
-            lambda row: (
+        og_df[column] = [
+            (
                 first_or_missing(
-                    new_df.loc[
-                        new_df["match_number"] == row["Match Number"],
-                        field + "_" + row["Robot"],
-                    ]
+                    new_df.loc[new_df["match_number"] == match, field + "_" + station]
                 )
-                if row["Robot"] in valid_stations
+                if station in valid_stations
                 else float("nan")
-            ),
-            axis=1,
-        )
+            )
+            for match, station in zip(og_df["Match Number"], stations)
+        ]
 
     for column in ("Park", "Auto Cross Kitchen Line"):
         og_df[column] = og_df[column].astype("boolean")
