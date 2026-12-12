@@ -1,0 +1,12 @@
+Scout Initials	Match Number	Robot	Team Number	No Show	Starting Position	Auto Carrots in Pantry	Auto Carrots in Oven	Auto Cakes Collected	Kitchen Intake	Neutral Zone Intake	Depot Intake	L1 Carrots	L2 Carrots	L3 Carrots	Carrots In Oven	Carrots Hauled	L1 Cakes	L2 Cakes	L3 Cakes	Cakes In Oven	Cakes Hauled	Defensive Strategy	Defensive Rating	Scoring Effectiveness	Driver Rating	Problems?	Comments
+NS	1	R1	449	FALSE	AP	2	6	1	8	2	1	2	3	3	0	2	1	0	0	2	0	2,4	4	3	5		
+NS	1	R1	2377	FALSE	AOR	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0		3	3	3		
+NS	1	R2	2106	FALSE	AOR	0	0	0	0	3	6	0	0	5	3	1	0	0	3	0	1	4	1	2	4	6	
+NS	1	R3	4472	FALSE	MDS	0	2	3	2	3	2	0	7	0	3	0	0	0	3	0	2	2	4	3	4		
+NS	1	B1	1599	FALSE	AP	0	0	5	0	3	5	7	0	0	3	2	2	0	0	1	0	2	1	5	3		
+NS	1	B2	611	FALSE	AOR	2	3	0	0	0	5	0	4	0	1	1	0	3	0	0	1	2	3	4	4	5	
+NS	1	B3	4575	FALSE	MDS	1	0	1	0	3	0	0	0	1	0	2	0	0	1	0	0	5	5	1	5	5	
+																											
+NS	2	R1	3504	FALSE	AP	3	0	0	0	3	7	0	0	7	3	2	0	0	3	0	0		1	5	5		
+NS	2	R2	5243	FALSE	AOR	0	3	3	0	3	1	2	0	0	0	2	3	0	0	0	0	5	5	2	1		
+NS	2	R2	5243	TRUE	AOR	0	3	3	0	3	1	2	0	0	0	2	3	0	0	0	0	5	5	2	1		
