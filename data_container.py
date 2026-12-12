@@ -145,12 +145,16 @@ def load_scouted_data():
         + scouted_data["Harvest Haul Carrot Cakes"]
     )
 
-    # Exact auto points need pantry levels and recorded cake scores.
-    scouted_data["Auto Points"] = float("nan")
+    # Auto pantry levels aren't scouted, so every auto pantry carrot is
+    # counted at 4 points (the middle level), as the original formula did.
+    scouted_data["Auto Points"] = (
+        scouted_data["autoCarrotO"] * 2
+        + scouted_data["autoCarrot"] * 4
+        + scouted_data["Auto Cross Kitchen Line"].fillna(False).astype(float) * 2
+    )
 
-    scouted_data["Teleop Points"] = float("nan")
-
-    scouted_data["Match Scoring Points"] = (
+    # The level/oven counts are recorded for teleop only.
+    scouted_data["Teleop Points"] = (
         scouted_data["matchCarrotO"] * 2
         + scouted_data["matchCarrotCakeO"]
         + scouted_data["matchCarrotL1"] * 3
@@ -166,7 +170,9 @@ def load_scouted_data():
     )
 
     scouted_data["Total Points"] = (
-        scouted_data["Match Scoring Points"] + scouted_data["Endgame Points"]
+        scouted_data["Auto Points"]
+        + scouted_data["Teleop Points"]
+        + scouted_data["Endgame Points"]
     )
 
     return scouted_data
