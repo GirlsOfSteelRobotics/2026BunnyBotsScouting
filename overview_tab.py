@@ -2,7 +2,7 @@ import os
 from shinywidgets import output_widget, render_widget
 from shiny import App, ui
 from shiny import reactive, render, module
-from data_container import load_scouted_data, match_numbers, team_numbers, scouted_data
+from data_container import scouted_data, team_number_sort_key
 import pandas as pd
 import plotly.express as px
 import numpy as np
@@ -54,10 +54,12 @@ def overview_tab_server(input, output, session):
         new_averages = team_averages.copy()
 
         y_axis = str(input.y_axis_select())
+        if new_averages[y_axis].isna().all():
+            return px.bar(title=f"No recorded {y_axis} to compare")
 
         if input.selection_mode() == "Team Number":
             sorted_df = new_averages.sort_values(
-                by="Team and Robot", key=lambda x: x.astype(int)
+                by="Team and Robot", key=lambda teams: teams.map(team_number_sort_key)
             )
         else:
             sorted_df = new_averages.sort_values(by=y_axis, ascending=False)
@@ -85,9 +87,16 @@ def overview_tab_server(input, output, session):
 
     @render_widget
     def teleop_v_autoend_all():
+        comparable_teams = team_averages.dropna(
+            subset=["Teleop Points", "Auto and Endgame Points", "Total Points"]
+        )
+        if comparable_teams.empty:
+            return px.scatter(
+                title="No complete scores for the Auto + Endgame comparison"
+            )
 
         fig = px.scatter(
-            team_averages,
+            comparable_teams,
             x="Teleop Points",
             y="Auto and Endgame Points",
             color="Total Points",

@@ -1,0 +1,62 @@
+scout	match	robot	team	no_show	start_pos	auto_pantry	auto_oven	auto_cakes	kitchen_intake	neutral_intake	source_intake	tele_carrots_l1	tele_carrots_l2	tele_carrots_l3	tele_carrots_oven	parked_carrots	tele_cakes_l1	tele_cakes_l2	tele_cakes_l3	tele_cakes_oven	parked_cakes	defensive_strategy	defensive_rating	scoring_effectiveness	driver_rating	problems	comments
+EP	1	R2	686	TRUE	MDS	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	3	3	3	3		
+JW	1	R3	2377	FALSE	AOR	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	5,3	1	1	1		
+AOH	1	R1	9033	FALSE	AP	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0		3	3	3		
+MT	1	B1	5115	FALSE	AP	0	0	0	0	0	0	0	0	0	0	2	0	0	0	0	0		2	1			They did nothing. Auto didnot move at all.
+BW	1	B2	526	FALSE	AP	1	3	0	2	0	0	1	0	0	3	4	0	0	0	0	0		2	3	3		
+LZ	1	B3	2106	FALSE	AOR	2	0	2	0	3	0	0	0	2	1	0	0	0	1	0	0		3	4	3		
+BW	2	B2	449	TRUE	O	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0		3	3	3		
+JW	2	R3	5243	FALSE	MDS	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0		2	1	3		
+EP	2	R2	5587	FALSE	AP	0	0	0	0	0	0	0	1	1	0	0	0	0	0	0	0		2	2	3		parked at dinner table
+FR	2	B3	614	FALSE	AP	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0		1	1	1		Didn»t score . Actual number is 614
+AOH	2	R1	5549	FALSE	AP	1	0	0	0	0	0	2	2	0	0	2	0	0	0	0	0		3	3	3		
+LZ	2	B3	321	FALSE	MDS	0	0	0	0	0	0	0	0	0	0	2	0	0	0	0	0		2	1	2		Did nothing
+FR	3	B3	5338	TRUE	O	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0		1	1	1		
+LZ	3	B3	4575	FALSE	AP	0	0	0	0	0	0	0	1	0	0	2	0	0	0	0	0		2	2	3		Carrot got jammed in robot
+BW	3	B2	9449	FALSE	AOR	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0		1	1	2		The arm was just going up and down the entire time
+SE	4	R3	1599	FALSE	AP	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0		1	1	1		didn»t move from start position 
+MT	4	B1	8726	FALSE	MDS	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0		1	1	1		
+LZ	4	B3	611	FALSE	AP	1	0	0	0	7	0	2	0	1	0	1	0	1	1	0	0		2	4	4		
+BW	4	B2	449	FALSE	AOR	0	0	0	0	0	2	0	0	0	0	2	0	0	0	0	0		1	1	1		5353
+NS	4	R2	2537	FALSE	MDS	0	0	0	0	0	0	0	0	0	0	2	0	0	0	0	0		2	1	3		They were really slow they went to the depot to have two carrots 
+AM	4	R1	830	FALSE	AOR	0	3	0		0	0	0	0	0	0		0		0	0	0		2	2			
+MT	5	B1	4575	FALSE	AP	0	0	0	0	0	0	0	0	0	0	2	0	0	0	0	0		1	1	1		Looked like they didn»t know the controls of the robot
+LZ	5	B3	9033	FALSE	MDS	0	0	0	0	2	0	0	0	0	0	0	0	0	0	0	0		2	1	2		
+BW	5	B2	5549	FALSE	AP	1	1	2	0	1	0	1	0	0	1	2	0	0	0	0	0		2	3	3		
+NS	5	R2	2377	FALSE	MDS	0	0	0	0	0	0	0	0	0	0	2	0	0	0	0	0		2	2	1		They look like they have a cool arm but they didnt move until end game
+AM	5	R1	5587	FALSE	AOR	0	0	0	0	0	5	0	0	0	0	0	0	0	0	0	2		2	3	3		They were able to intake but they were not able to get them into the pantry.
+LZ	6	B3	611	FALSE	AP	2	0	0	1	8	0	2	2	2	0	1	1	1	1	0	0		3	5	5		
+BW	6	B2	5115	FALSE	AOR	0	0	0	0	3	4	0	0	0	5	0	0	0	0	0	0		3	4	4		
+MT	6	B1	4472	FALSE	AOR	0	0	0	0	0	4	0	0	0	4	4	0	0	0	0	0		1	4	4		
+SE	6	R3	526	FALSE	AP	0	0	0	0	0	0	2	0	0	0	0	1	0	0	0	0		3	3	3		
+AM	6	R1	614	FALSE	AOR	0	0	0	0	0	2	0	0	0	0	0	0	0	0	0	0		1	3	3		Arm couldn»t stay at the top level and kept falling
+ZS	6	R2	8726	FALSE	AOR	0	0	0	0	0	0	0	0	0	2	0	0	0	0	0	0		3	3	3		All i saw was them putting it in oven cool arm
+R	7	R3	5243	FALSE	MDS	0	0	0	0	0			0	0	0		0	0				1	1	1	1		
+MT	7	B2	1599	TRUE		0	0	0	0	0	0	0	0	0	0	0	0			0			1	1			
+LZ	7	B1	3504	FALSE	AP	2	0	0	0	0	5	0	1	1	2	2	0	0	0	0	0		2	3	3		
+AM	7	R1	8230	FALSE	AOR	0	0	0	0	0	1	0	0	0	0	1	0	0	0	0	0		3	2	2		
+AM	7	B3	2106	FALSE	AOR	0	0	0	0	1	0	1	1	2	0	0	0	0	0	0	0		3	5	4		Can score on all levels, over the bumper intake. Works well
+AM	8	B3	4821	FALSE	AOR	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0		3	1	2		Couldn»t score went to middle at around 30s. 
+VL	8	R1	686	FALSE	AP	0	0	0	0	0	1	0	0	0	0	3	0	0	0	0	0		3	3	3		
+YL	8	R3	5338	TRUE	O	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0		3	3	3		
+LZ	8	B1	2537	FALSE	MDS	0	0	0	0	0	2	0	0	1	0	0	0	0	0	0	0		2	2	3		
+AM	8	R2	5353	FALSE	MDS	0	0	0	1	0	1	0	0	0	0	1	0	0	0	0	0		3	1	2		
+MT	8	B2	321	FALSE	AP	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0		1	1	1		
+VL	9	R2	526	FALSE	AOR	0	0	0	0	1	0	0	0	0	0	1	0	0	0	0	0		3	3	3		
+YL	9	R1	3504	FALSE	MDS	0	0	0	0	0	0	0	0	0	2	0	0	0	0	0	0		3	3	3		
+LZ	9	B1	1599	FALSE	AP	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0		2	2	2		
+AM	9	B3	5587	FALSE	MDS	0	0	0	0	0	0	0	2	0	0	3	0	0	0	0	0		3	2	3		
+AM	9	R3	4575	FALSE	AP	0	0	0	0	0	0	0	2	0	0	0	0	0	0	0	0		3	2	3		
+MT	9	B2	449	FALSE	MDS	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0	0		1	2	2		Actual team is 614
+NS	10	R2	5115	FALSE	AOR	1	0	2	0	0	0	0	0	0	0	3	0	0	0	0	1		4	3	3		
+VL	10	R1	2537	FALSE	MDS	0	0	0	0	0	6	0	0	0	0	1	0	0	0	0	0		3	3	3		
+AM	10	B3	8230	FALSE	AOR	0	2	0	0	0	0	0	0	0	0	2	0	0	0	0	0		3	1	2		Couldn»t outtake. Only intake from depot
+LZ	10	B1	5549	FALSE	AP	1	0	0	3	1	0	1	2	0	0	2	0	0	0	0	0		2	3	3		
+MT	10	B2	4472	FALSE	MDS	0	0	0	0	0	0	0	0	0	2	0	0	0	0	0	0		1	2	1		
+MY	10	R3	686	FALSE	AP	0	0	0	0	0	0	0	0	0	0	2	0	0	0	0	0	5	3	3	3		Played defense, strat was to go pick up one from depot at the end for the carrot haul
+MY 			2377																								
+AM	11	B3	449b	FALSE	AP	0	0	0	0	0	0	0	1	0	0	2	0	0	0	0	0		3	2	2		
+LZ	11	B1	5243	FALSE	MDS	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	3	2	1	2		
+VL	11	R1	321	FALSE	AP	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0		3	3	3	4	
+NS	11	R3	5353	FALSE	AOR	0	2	0	0	0	0	0	2	0	0	0	0	0	0	0	0		4	2	3		
+MT	11	B2	8726	FALSE	AOR	0	0	0	0	3	0	0	0	0	3	0	0	0	0	0	0		1	3	3		

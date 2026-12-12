@@ -1,48 +1,72 @@
 from tools.mock_data_utils import IntValue, BooleanValue, EnumValue
 from typing import Optional
-from data_container import SCOUTED_COLUMNS
 import random
 import pandas as pd
+
+SCOUTED_COLUMNS = [
+    "Scout Initials",
+    "Match Number",
+    "Robot",
+    "Team Number",
+    "No Show",
+    "Starting Position",
+    "Auto Carrots in Pantry",
+    "Auto Carrots in Oven",
+    "Auto Cakes Collected",
+    "Kitchen Intake",
+    "Neutral Zone Intake",
+    "Depot Intake",
+    "L1 Carrots",
+    "L2 Carrots",
+    "L3 Carrots",
+    "Carrots In Oven",
+    "Carrots Hauled",
+    "L1 Cakes",
+    "L2 Cakes",
+    "L3 Cakes",
+    "Cakes In Oven",
+    "Cakes Hauled",
+    "Defensive Strategy",
+    "Defensive Rating",
+    "Scoring Effectiveness",
+    "Driver Rating",
+    "Problems?",
+    "Comments",
+]
 
 
 class TeamConfig:
     # This list should be in the same order and column count as SCOUTED_COLUMNS
     def __init__(
         self,
-        starting_position: Optional[EnumValue] = None,
-        no_show: Optional[BooleanValue] = None,
-        autoCarrotO: Optional[IntValue] = None,
-        autoCarrotCakeO: Optional[IntValue] = None,
-        autoCarrotL1: Optional[IntValue] = None,
-        autoCarrotL2: Optional[IntValue] = None,
-        autoCarrotL3: Optional[IntValue] = None,
-        autoCarrotCakeL1: Optional[IntValue] = None,
-        autoCarrotCakeL2: Optional[IntValue] = None,
-        autoCarrotCakeL3: Optional[IntValue] = None,
-        telCarrotO: Optional[IntValue] = None,
-        telCarrotCakeO: Optional[IntValue] = None,
-        telCarrotL1: Optional[IntValue] = None,
-        telCarrotL2: Optional[IntValue] = None,
-        telCarrotL3: Optional[IntValue] = None,
-        telCarrotCakeL1: Optional[IntValue] = None,
-        telCarrotCakeL2: Optional[IntValue] = None,
-        telCarrotCakeL3: Optional[IntValue] = None,
-        auto_cross_kitchen_line: Optional[BooleanValue] = None,
-        auto_robot_stuck_or_astop_in_auto: Optional[BooleanValue] = None,
-        harvest_haul_carrots: Optional[IntValue] = None,
-        harvest_haul_carrots_cake: Optional[IntValue] = None,
-        defended_by_opponent: Optional[BooleanValue] = None,
-        opposing_zone_actions: Optional[EnumValue] = None,
-        park: Optional[BooleanValue] = None,
-        mechanical_issue: Optional[BooleanValue] = None,
-        died: Optional[BooleanValue] = None,
-        tipped_or_fell_over: Optional[BooleanValue] = None,
-        scoring_effectiveness: Optional[IntValue] = None,
-        defense_skill: Optional[IntValue] = None,
-        yellow_red_card: Optional[EnumValue] = None,
+        startPos: Optional[EnumValue] = None,
+        noShow: Optional[BooleanValue] = None,
+        autoPantry: Optional[IntValue] = None,
+        autoOven: Optional[IntValue] = None,
+        autoCakes: Optional[IntValue] = None,
+        IK: Optional[IntValue] = None,
+        INZ: Optional[IntValue] = None,
+        ID: Optional[IntValue] = None,
+        L1C: Optional[IntValue] = None,
+        L2C: Optional[IntValue] = None,
+        L3C: Optional[IntValue] = None,
+        CO: Optional[IntValue] = None,
+        CH: Optional[IntValue] = None,
+        L1CC: Optional[IntValue] = None,
+        L2CC: Optional[IntValue] = None,
+        L3CC: Optional[IntValue] = None,
+        CCO: Optional[IntValue] = None,
+        CCH: Optional[IntValue] = None,
+        defenseStrat: Optional[EnumValue] = None,
+        defenseEff: Optional[IntValue] = None,
+        scoringEff: Optional[IntValue] = None,
+        driverRating: Optional[IntValue] = None,
+        died: Optional[EnumValue] = None,
+        comments: Optional[EnumValue] = None,
     ):
         self.fields = [
-            starting_position
+            noShow or BooleanValue(0.95),
+            startPos
             or EnumValue(
                 [
                     "Alliance Pantry",
@@ -52,37 +76,39 @@ class TeamConfig:
                 ],
                 [30, 30, 30, 10],
             ),
-            no_show or BooleanValue(0.95),
-            autoCarrotO or IntValue(0, 5),
-            autoCarrotCakeO or IntValue(0, 2),
-            autoCarrotL1 or IntValue(0, 5),
-            autoCarrotL2 or IntValue(0, 5),
-            autoCarrotL3 or IntValue(0, 5),
-            autoCarrotCakeL1 or IntValue(0, 2),
-            autoCarrotCakeL2 or IntValue(0, 2),
-            autoCarrotCakeL3 or IntValue(0, 2),
-            telCarrotO or IntValue(0, 30),
-            telCarrotCakeO or IntValue(0, 20),
-            telCarrotL1 or IntValue(0, 30),
-            telCarrotL2 or IntValue(0, 30),
-            telCarrotL3 or IntValue(0, 30),
-            telCarrotCakeL1 or IntValue(0, 20),
-            telCarrotCakeL2 or IntValue(0, 20),
-            telCarrotCakeL3 or IntValue(0, 20),
-            auto_cross_kitchen_line or BooleanValue(0.95),
-            auto_robot_stuck_or_astop_in_auto or BooleanValue(0.95),
-            harvest_haul_carrots or IntValue(0, 3),
-            harvest_haul_carrots_cake or IntValue(0, 1),
-            defended_by_opponent or BooleanValue(0.05),
-            opposing_zone_actions or EnumValue(["Collecting", "Defense"], [50, 50]),
-            park or BooleanValue(0.05),
-            mechanical_issue or BooleanValue(0.5),
+            autoPantry or IntValue(0, 5),
+            autoOven or IntValue(0, 3),
+            autoCakes or IntValue(0, 10),
+            IK or IntValue(0, 15),
+            INZ or IntValue(0, 10),
+            ID or IntValue(0, 20),
+            L1C or IntValue(0, 5),
+            L2C or IntValue(0, 5),
+            L3C or IntValue(0, 5),
+            CO or IntValue(0, 10),
+            CH or IntValue(0, 3),
+            L1CC or IntValue(0, 2),
+            L2CC or IntValue(0, 2),
+            L3CC or IntValue(0, 2),
+            CCO or IntValue(0, 20),
+            CCH or IntValue(0, 3),
+            defenseStrat
+            or EnumValue(
+                [
+                    "Thievery",
+                    "Depot Defense",
+                    "Neutral Zone Defense",
+                    "Ramp Defense",
+                    "Robot-Robot Defense",
+                    "",
+                ],
+                [15, 15, 15, 15, 15, 25],
+            ),
+            defenseEff or IntValue(1, 5),
+            scoringEff or IntValue(1, 5),
+            driverRating or IntValue(1, 5),
             died or BooleanValue(0.95),
-            tipped_or_fell_over or BooleanValue(0.95),
-            scoring_effectiveness or IntValue(0, 5),
-            defense_skill or IntValue(0, 5),
-            yellow_red_card
-            or EnumValue(["No Card", "Yellow Card", "Red Card"], [85, 10, 5]),
+            comments or EnumValue([""], [100]),
         ]
 
     def generate_data(self):
@@ -128,6 +154,7 @@ def main():
 
     match_schedule = []
     match_schedule.append(["Match Number", "R1", "R2", "R3", "B1", "B2", "B3"])
+    positions = ["R1", "R2", "R3", "B1", "B2", "B3"]
 
     num_scouted_matches = 28
     for i, match_data in enumerate(matches):
@@ -137,9 +164,15 @@ def main():
         match_schedule.append(match_data)
 
         if i < num_scouted_matches:
-            for team in teams:
+            for idx, team in enumerate(teams):
                 scouted_data.append(
-                    ["abc", match_number, team, *team_configs[team].generate_data()]
+                    [
+                        "abc",
+                        match_number,
+                        positions[idx],
+                        team,
+                        *team_configs[team].generate_data(),
+                    ]
                 )
 
     with open("data/mock_data/scouted_data.tsv", "w") as f:

@@ -41,7 +41,7 @@ def general_match_ui():
             ),
             ui.navset_tab(
                 ui.nav_panel(
-                    "Overall",
+                    "No Longer Valid",
                     ui.card(output_widget("teleop_vs_auto_scatter")),
                 ),
                 ui.nav_panel(
@@ -58,7 +58,7 @@ def general_match_ui():
                     ui.card(output_widget("auto_carrot_cake_oven_bar")),
                 ),
                 ui.nav_panel(
-                    "Teleop",
+                    "Overall",
                     ui.card(output_widget("tele_carrot_pantry_bar")),
                     ui.card(output_widget("tele_carrot_cake_pantry_bar")),
                     ui.card(output_widget("tele_carrot_pantry_box")),
@@ -154,7 +154,13 @@ def general_match_server(input, output, session):
     def teleop_vs_auto_scatter():
         teams_in_match = get_teams_in_selected_match()
         indices = team_averages["Team and Robot"].isin(teams_in_match)
-        small_team_averages = team_averages[indices]
+        small_team_averages = team_averages[indices].dropna(
+            subset=["Teleop Points", "Auto and Endgame Points", "Total Points"]
+        )
+        if small_team_averages.empty:
+            return px.scatter(
+                title="No complete scores for the Auto + Endgame comparison"
+            )
         fig = px.scatter(
             small_team_averages,
             x="Teleop Points",
@@ -342,8 +348,8 @@ def general_match_server(input, output, session):
         fig = px.bar(
             small_team_averages,
             x="Team and Robot",
-            y=["telCarrotL1", "telCarrotL2", "telCarrotL3"],
-            title="Number of Carrots Scored in Pantry per Team during Teleop",
+            y=["matchCarrotL1", "matchCarrotL2", "matchCarrotL3"],
+            title="Number of Carrots Scored in Pantry per Team during Match",
         )
         fig.update_layout(yaxis_title="Carrots per Level"),
         stacked_colors(fig)
@@ -357,8 +363,8 @@ def general_match_server(input, output, session):
         fig = px.bar(
             small_team_averages,
             x="Team and Robot",
-            y=["telCarrotCakeL1", "telCarrotCakeL2", "telCarrotCakeL3"],
-            title="Number of Carrot Cakes Scored in Pantry per Team during Teleop",
+            y=["matchCarrotCakeL1", "matchCarrotCakeL2", "matchCarrotCakeL3"],
+            title="Number of Carrot Cakes Scored in Pantry per Team during Match",
         )
         fig.update_layout(yaxis_title="Carrot Cakes per Level"),
         stacked_colors(fig)
@@ -371,8 +377,8 @@ def general_match_server(input, output, session):
         fig = px.box(
             result,
             x="Team and Robot",
-            y=["telCarrot"],
-            title="Number of Carrots Scored in Pantry per Team during Teleop",
+            y=["matchCarrot"],
+            title="Number of Carrots Scored in Pantry per Team during Match",
             **single_colors(),
         )
         fig.update_layout(yaxis_title="Carrots", showlegend=False),
@@ -385,8 +391,8 @@ def general_match_server(input, output, session):
         fig = px.box(
             result,
             x="Team and Robot",
-            y=["telCarrotCake"],
-            title="Number of Carrot Cakes Scored in Pantry per Team during Teleop",
+            y=["matchCarrotCake"],
+            title="Number of Carrot Cakes Scored in Pantry per Team during Match",
             **single_colors(),
         )
         fig.update_layout(yaxis_title="Carrot Cakes", showlegend=False),
@@ -400,8 +406,8 @@ def general_match_server(input, output, session):
         fig = px.bar(
             small_team_averages,
             x="Team and Robot",
-            y=["telCarrotO", "telCarrotCakeO"],
-            title="Number of Carrots and Carrot Cakes Scored in Oven per Team during Teleop",
+            y=["matchCarrotO", "matchCarrotCakeO"],
+            title="Number of Carrots and Carrot Cakes Scored in Oven per Team during Match",
         )
         fig.update_layout(yaxis_title="Carrots and Carrot Cakes"),
         stacked_colors(fig)
@@ -414,8 +420,8 @@ def general_match_server(input, output, session):
         fig = px.box(
             result,
             x="Team and Robot",
-            y=["telCarrotO"],
-            title="Number of Carrots Scored in Oven per Team during Teleop",
+            y=["matchCarrotO"],
+            title="Number of Carrots Scored in Oven per Team during Match",
             **single_colors(),
         )
         fig.update_layout(yaxis_title="Carrots", showlegend=False),
@@ -429,8 +435,8 @@ def general_match_server(input, output, session):
         fig = px.bar(
             small_team_averages,
             x="Team and Robot",
-            y=["telCarrotO"],
-            title="Number of Carrots Scored in Oven per Team during Teleop",
+            y=["matchCarrotO"],
+            title="Number of Carrots Scored in Oven per Team during Match",
             **single_colors(),
         )
         fig.update_layout(yaxis_title="Carrot", showlegend=False)
@@ -443,8 +449,8 @@ def general_match_server(input, output, session):
         fig = px.box(
             result,
             x="Team and Robot",
-            y=["telCarrotCakeO"],
-            title="Number of Carrot Cakes Scored in Oven per Team during Teleop",
+            y=["matchCarrotCakeO"],
+            title="Number of Carrot Cakes Scored in Oven per Team during Match",
             **single_colors(),
         )
         fig.update_layout(yaxis_title="Carrot Cakes", showlegend=False),
@@ -458,8 +464,8 @@ def general_match_server(input, output, session):
         fig = px.bar(
             small_team_averages,
             x="Team and Robot",
-            y=["telCarrotCakeO"],
-            title="Number of Carrot Cakes Scored in Oven per Team during Teleop",
+            y=["matchCarrotCakeO"],
+            title="Number of Carrot Cakes Scored in Oven per Team during Match",
             **single_colors(),
         )
         fig.update_layout(yaxis_title="Carrot Cakes", showlegend=False)
